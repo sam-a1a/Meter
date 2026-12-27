@@ -6,7 +6,9 @@ import ServiceManagement
 @Observable
 final class MeterState {
     var rate: TrafficRate = .zero
-    var interfaceName: String?
+    var connection = Connection.checking
+    var leaders: [AppTraffic] = []
+    var activityMessage = "Measuring…"
     var launchAtLoginEnabled = SMAppService.mainApp.status == .enabled
 
     func setLaunchAtLogin(_ enabled: Bool) throws {

@@ -14,14 +14,12 @@ struct MeterPopoverView: View {
                     .frame(width: 38, height: 38)
                     .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 12))
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Meter")
-                        .font(.headline)
-                    Text("Live network traffic")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
+                Text("Meter").font(.headline)
                 Spacer()
+                Circle()
+                    .fill(state.connection == .online ? Color.green : state.connection == .offline ? .red : .secondary)
+                    .frame(width: 8, height: 8)
+                Text(state.connection.rawValue).foregroundStyle(.secondary)
             }
 
             HStack(spacing: 10) {
@@ -39,20 +37,29 @@ struct MeterPopoverView: View {
                 )
             }
 
-            VStack(alignment: .leading, spacing: 7) {
-                HStack(spacing: 7) {
-                    Circle()
-                        .fill(state.interfaceName == nil ? Color.secondary : Color.green)
-                        .frame(width: 7, height: 7)
-                    Text(state.interfaceName.map { "Active interface: \($0)" } ?? "Waiting for a network connection")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 9) {
+                HStack(spacing: 8) {
+                    Text("Top apps")
+                    Spacer()
+                    Text("↓ Download").frame(width: 85, alignment: .trailing)
+                    Text("↑ Upload").frame(width: 85, alignment: .trailing)
                 }
-                Text("Traffic used by this Mac, updated every second. This is not an internet speed test.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                if state.leaders.isEmpty {
+                    Text(state.activityMessage).foregroundStyle(.secondary)
+                }
+                ForEach(state.leaders) { app in
+                    HStack(spacing: 8) {
+                        Text(app.id).lineLimit(1).truncationMode(.tail).help(app.id)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        appRate(app.down)
+                        appRate(app.up)
+                    }
+                }
             }
+            .font(.system(size: 12))
+            .frame(height: 94, alignment: .topLeading)
 
             Divider()
 
@@ -67,18 +74,20 @@ struct MeterPopoverView: View {
                 }
             ))
             .toggleStyle(.switch)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             HStack {
                 Text("v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?")")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
                 Spacer()
-                Button("Quit Meter") { NSApp.terminate(nil) }
+                Button("Quit") { NSApp.terminate(nil) }
                     .buttonStyle(.borderless)
             }
         }
         .padding(18)
-        .frame(width: 340)
+        .frame(width: 360)
+        .fixedSize()
         .alert("Could not change login setting", isPresented: Binding(
             get: { loginError != nil },
             set: { if !$0 { loginError = nil } }
@@ -87,6 +96,13 @@ struct MeterPopoverView: View {
         } message: {
             Text(loginError ?? "")
         }
+    }
+
+    private func appRate(_ value: Double) -> some View {
+        Text(value == 0 ? "—" : value < 1000 ? "\(Int(value.rounded())) B/s" : RateFormatter.string(bytesPerSecond: value))
+            .monospacedDigit()
+            .lineLimit(1)
+            .frame(width: 85, alignment: .trailing)
     }
 
     private func rateCard(label: String, symbol: String, color: Color, value: Double) -> some View {
