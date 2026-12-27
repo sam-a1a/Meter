@@ -12,6 +12,7 @@
 		3F105AE3F893E82A34394424 /* TrafficRateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A48689DF2A9BB740254F4725 /* TrafficRateTests.swift */; };
 		80499969C9F9425CA6C5F5E2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ED03DC9A55A791C664475392 /* Assets.xcassets */; };
 		84C96BE4BECA6230CCCEBFCF /* MeterState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B916D63493376A001A17328 /* MeterState.swift */; };
+		C1375679ECB273282CB3F238 /* NetworkMonitors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78CD463A7E32B0D7AA86EFCB /* NetworkMonitors.swift */; };
 		A78855E0ECB273282CB3F238 /* TrafficRate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20DA65F07E32B0D7AA86EFCB /* TrafficRate.swift */; };
 		D8E3D1811A9752AC68582D09 /* MeterPopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68DA37D103E5C108A72FEED8 /* MeterPopoverView.swift */; };
 /* End PBXBuildFile section */
@@ -27,6 +28,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		78CD463A7E32B0D7AA86EFCB /* NetworkMonitors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitors.swift; sourceTree = "<group>"; };
 		20DA65F07E32B0D7AA86EFCB /* TrafficRate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrafficRate.swift; sourceTree = "<group>"; };
 		68DA37D103E5C108A72FEED8 /* MeterPopoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeterPopoverView.swift; sourceTree = "<group>"; };
 		7744BD3B367383BC791FD38A /* Meter.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Meter.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -73,6 +75,7 @@
 				68DA37D103E5C108A72FEED8 /* MeterPopoverView.swift */,
 				7B916D63493376A001A17328 /* MeterState.swift */,
 				B04C0C80A6162360A3A07E1A /* NetworkInterfaceReader.swift */,
+				78CD463A7E32B0D7AA86EFCB /* NetworkMonitors.swift */,
 				20DA65F07E32B0D7AA86EFCB /* TrafficRate.swift */,
 			);
 			path = Meter;
@@ -168,6 +171,7 @@
 				D8E3D1811A9752AC68582D09 /* MeterPopoverView.swift in Sources */,
 				84C96BE4BECA6230CCCEBFCF /* MeterState.swift in Sources */,
 				2B1986347BFF17919CB9BEBA /* NetworkInterfaceReader.swift in Sources */,
+				C1375679ECB273282CB3F238 /* NetworkMonitors.swift in Sources */,
 				A78855E0ECB273282CB3F238 /* TrafficRate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -277,7 +281,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Meter;
 				INFOPLIST_KEY_LSUIElement = YES;
@@ -285,7 +289,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.sama1a.Meter;
 				SDKROOT = macosx;
 			};
@@ -370,7 +374,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Meter;
 				INFOPLIST_KEY_LSUIElement = YES;
@@ -378,7 +382,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.sama1a.Meter;
 				SDKROOT = macosx;
 			};

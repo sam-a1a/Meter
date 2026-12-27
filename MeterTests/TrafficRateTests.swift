@@ -32,3 +32,52 @@ final class TrafficRateTests: XCTestCase {
         TrafficSnapshot(interfaceName: name, receivedBytes: received, sentBytes: sent, timestamp: time)
     }
 }
+
+extension TrafficRateTests {
+    func testAlertOncePerOutage() {
+        var state = Connection.checking
+        XCTAssertTrue(state.record(online: false))
+        XCTAssertFalse(state.record(online: false))
+        XCTAssertFalse(state.record(online: true))
+        XCTAssertTrue(state.record(online: false))
+    }
+
+    func testHalfSecondRankingCombinesDirectionsAndHelpers() {
+        let first = ProcessSample(csv: """
+        Browser.999901,100,100,
+        Browser.999902,0,0,
+        Backup.999903,0,0,
+        Stream.999904,0,0,
+        Other.999905,0,0,
+        Reset.999906,500,0,
+        """, time: 1)
+        let second = ProcessSample(csv: """
+        ,bytes_in,bytes_out,
+        Browser.999901,400,100,
+        Browser.999902,0,300,
+        Backup.999903,0,500,
+        Stream.999904,400,0,
+        Other.999905,1,1,
+        Reset.999906,0,5000,
+        New.999907,9000,0,
+        """, time: 1.5)
+        XCTAssertEqual(second.leaders(since: first), [
+            AppTraffic(id: "Browser", down: 600, up: 600),
+            AppTraffic(id: "Backup", up: 1000),
+            AppTraffic(id: "Stream", down: 800)
+        ])
+    }
+}
+
+extension TrafficRateTests {
+    func testExcludesMeterAndProtonBeforeRanking() {
+        let names = ["Meter", "ProtonVPN", "ch.protonvpn.ma", "Proton VPN WireGuard", "Browser", "Sync", "Music"]
+        func sample(_ active: Bool) -> ProcessSample {
+            let rows = names.enumerated().map { index, name in
+                "\(name).\(990000 + index),0,\(active ? 100 - index : 0),"
+            }
+            return ProcessSample(csv: rows.joined(separator: "\n"), time: active ? 1 : 0)
+        }
+        XCTAssertEqual(sample(true).leaders(since: sample(false)).map(\.id), ["Browser", "Sync", "Music"])
+    }
+}

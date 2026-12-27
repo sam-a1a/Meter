@@ -9,7 +9,7 @@ struct MeterApp {
         application.setActivationPolicy(.accessory)
         let delegate = MeterAppDelegate()
         application.delegate = delegate
-        application.run()
+        withExtendedLifetime(delegate) { application.run() }
     }
 }
 
@@ -23,12 +23,21 @@ final class MeterAppDelegate: NSObject, NSApplicationDelegate {
     private var calculator = TrafficRateCalculator()
     private var timer: Timer?
 
+    private var connectionTimer: Timer?
+    private var checking = false
+    private var samplingApps = false
+    private var previous: ProcessSample?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem.isVisible = true
         updateTitle(with: .zero)
         popover.behavior = .transient
         popover.animates = true
-        popover.contentViewController = NSHostingController(rootView: MeterPopoverView(state: state))
+        let controller = NSHostingController(rootView: MeterPopoverView(state: state))
+        // The view supplies its own insets inside the popover.
+        controller.safeAreaRegions = []
+        popover.contentViewController = controller
+        popover.contentSize = controller.view.fittingSize
         statusItem.button?.target = self
         statusItem.button?.action = #selector(togglePopover)
 
@@ -36,7 +45,10 @@ final class MeterAppDelegate: NSObject, NSApplicationDelegate {
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.sample() }
         }
-        timer?.tolerance = 0.1
+        checkInternet()
+        connectionTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.checkInternet() }
+        }
 
         if !UserDefaults.standard.bool(forKey: "hasShownFirstLaunchWindow") {
             DispatchQueue.main.async { [weak self] in
@@ -57,17 +69,54 @@ final class MeterAppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         timer?.invalidate()
+        connectionTimer?.invalidate()
+    }
+
+    private func checkInternet() {
+        guard !checking else { return }
+        checking = true
+        Task {
+            defer { checking = false }
+            let online = await InternetCheck.online()
+            if state.connection.record(online: online) {
+                if NSSound(named: "Basso")?.play() != true { NSSound.beep() }
+            }
+        }
+    }
+
+    private func sampleApps() {
+        guard !samplingApps else { return }
+        guard popover.isShown || detailsWindow?.isVisible == true else {
+            if previous != nil {
+                previous = nil
+                state.leaders = []
+                state.activityMessage = "Measuring…"
+            }
+            return
+        }
+        samplingApps = true
+        Task {
+            defer { samplingApps = false }
+            let current = await ProcessSample.read()
+            defer { previous = current }
+            guard let current, let previous else {
+                state.leaders = []
+                state.activityMessage = current == nil ? "App activity unavailable" : "Measuring…"
+                return
+            }
+            state.leaders = current.leaders(since: previous)
+            state.activityMessage = "No active apps"
+        }
     }
 
     private func sample() {
+        sampleApps()
         guard let snapshot = reader.snapshot() else {
             calculator.reset()
-            state.interfaceName = nil
             state.rate = .zero
             updateTitle(with: .zero)
             return
         }
-        state.interfaceName = snapshot.interfaceName
         state.rate = calculator.calculate(snapshot) ?? .zero
         updateTitle(with: state.rate)
     }
@@ -103,7 +152,7 @@ final class MeterAppDelegate: NSObject, NSApplicationDelegate {
     private func showDetailsWindow() {
         if detailsWindow == nil {
             let panel = NSPanel(
-                contentRect: NSRect(x: 0, y: 0, width: 340, height: 320),
+                contentRect: NSRect(x: 0, y: 0, width: 360, height: 380),
                 styleMask: [.titled, .closable],
                 backing: .buffered,
                 defer: false
